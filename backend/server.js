@@ -12,7 +12,8 @@ const io = new Server(httpServer, {
     origin: "http://localhost:5173",
     methods: ["GET", "POST"],
     credentials: true
-  }
+  },
+  maxHttpBufferSize: 50 * 1024 * 1024 // 50MB for file transfers
 });
 
 // Connect to MongoDB
@@ -201,6 +202,86 @@ io.on("connection", (socket) => {
       isOnline: onlineUsers.has(username),
       lastSeen: user?.lastSeen
     });
+  });
+
+  // ============== FILE/IMAGE SHARING (Direct - No DB Storage) ==============
+  socket.on("send-file", (data) => {
+    const { to, from, file, fileName, fileType, fileSize } = data;
+    console.log(`File from ${from} to ${to}: ${fileName} (${fileSize} bytes)`);
+    
+    const targetUser = onlineUsers.get(to);
+    if (targetUser) {
+      io.to(targetUser.socketId).emit("receive-file", {
+        from,
+        file,
+        fileName,
+        fileType,
+        fileSize,
+        timestamp: new Date().toLocaleTimeString()
+      });
+      socket.emit("file-sent", { success: true, fileName });
+    } else {
+      socket.emit("file-sent", { success: false, error: "User is offline" });
+    }
+  });
+
+  // ============== WEBRTC VIDEO/AUDIO CALL SIGNALING ==============
+  // Initiate a call
+  socket.on("call-user", (data) => {
+    const { to, from, offer, callType } = data;
+    console.log(`${callType} call from ${from} to ${to}`);
+    
+    const targetUser = onlineUsers.get(to);
+    if (targetUser) {
+      io.to(targetUser.socketId).emit("incoming-call", {
+        from,
+        offer,
+        callType
+      });
+    } else {
+      socket.emit("call-failed", { error: "User is offline" });
+    }
+  });
+
+  // Answer a call
+  socket.on("call-answer", (data) => {
+    const { to, from, answer } = data;
+    const targetUser = onlineUsers.get(to);
+    if (targetUser) {
+      io.to(targetUser.socketId).emit("call-answered", {
+        from,
+        answer
+      });
+    }
+  });
+
+  // ICE candidate exchange
+  socket.on("ice-candidate", (data) => {
+    const { to, candidate } = data;
+    const targetUser = onlineUsers.get(to);
+    if (targetUser) {
+      io.to(targetUser.socketId).emit("ice-candidate", {
+        candidate
+      });
+    }
+  });
+
+  // End call
+  socket.on("end-call", (data) => {
+    const { to } = data;
+    const targetUser = onlineUsers.get(to);
+    if (targetUser) {
+      io.to(targetUser.socketId).emit("call-ended");
+    }
+  });
+
+  // Reject call
+  socket.on("reject-call", (data) => {
+    const { to, from } = data;
+    const targetUser = onlineUsers.get(to);
+    if (targetUser) {
+      io.to(targetUser.socketId).emit("call-rejected", { from });
+    }
   });
 });
 

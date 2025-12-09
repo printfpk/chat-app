@@ -3,7 +3,8 @@ import { io } from 'socket.io-client';
 import Login from './components/Login';
 import Register from './components/Register';
 import UserList from './components/UserList';
-import Chat from './components/Chat';
+import Chat from './components/chat/Chat';
+import Profile from './components/Profile';
 import './App.css';
 
 function App() {
@@ -14,6 +15,7 @@ function App() {
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
   const [notification, setNotification] = useState(null);
+  const [showProfile, setShowProfile] = useState(false);
 
   // Check for existing user session
   useEffect(() => {
@@ -106,6 +108,14 @@ function App() {
     setSelectedUser(null);
   };
 
+  const handleOpenProfile = () => {
+    setShowProfile(true);
+  };
+
+  const handleCloseProfile = () => {
+    setShowProfile(false);
+  };
+
   // Not logged in - show auth screens
   if (!user) {
     return (
@@ -145,12 +155,19 @@ function App() {
           selectedUser={selectedUser}
           onBack={handleBackToUserList}
         />
+      ) : showProfile ? (
+        <Profile
+          user={user}
+          onBack={handleCloseProfile}
+          onLogout={handleLogout}
+        />
       ) : (
         <UserList
           users={onlineUsers}
           currentUser={user}
           onSelectUser={handleSelectUser}
           onLogout={handleLogout}
+          onOpenProfile={handleOpenProfile}
         />
       )}
     </div>

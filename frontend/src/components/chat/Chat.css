@@ -1,0 +1,27 @@
+/* Modern WhatsApp-like Dark Theme - Base Variables */
+:root {
+  --bg-primary: #111b21;
+  --bg-secondary: #202c33;
+  --bg-chat: #0b141a;
+  --bg-message-out: #005c4b;
+  --bg-message-in: #202c33;
+  --text-primary: #e9edef;
+  --text-secondary: #8696a0;
+  --accent: #00a884;
+  --accent-hover: #06cf9c;
+  --border-color: #2a3942;
+  --icon-color: #aebac1;
+}
+
+.chat-window {
+  width: 100%;
+  max-width: 600px;
+  height: 90vh;
+  background: var(--bg-primary);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}

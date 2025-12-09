@@ -14,10 +14,56 @@ const userSchema = new mongoose.Schema({
     required: [true, 'Password is required'],
     minlength: [4, 'Password must be at least 4 characters']
   },
+  email: {
+    type: String,
+    trim: true,
+    lowercase: true,
+    default: ''
+  },
+  phone: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   avatar: {
     type: String,
     default: ''
   },
+  bio: {
+    type: String,
+    maxlength: [150, 'Bio cannot exceed 150 characters'],
+    default: 'Hey there! I am using ChatApp'
+  },
+  status: {
+    type: String,
+    enum: ['available', 'busy', 'away', 'dnd'],
+    default: 'available'
+  },
+  statusMessage: {
+    type: String,
+    maxlength: [100, 'Status message cannot exceed 100 characters'],
+    default: ''
+  },
+  theme: {
+    type: String,
+    enum: ['dark', 'light', 'system'],
+    default: 'dark'
+  },
+  notifications: {
+    sound: { type: Boolean, default: true },
+    desktop: { type: Boolean, default: true },
+    messagePreview: { type: Boolean, default: true }
+  },
+  privacy: {
+    showLastSeen: { type: Boolean, default: true },
+    showOnlineStatus: { type: Boolean, default: true },
+    showReadReceipts: { type: Boolean, default: true },
+    showProfilePhoto: { type: String, enum: ['everyone', 'contacts', 'nobody'], default: 'everyone' }
+  },
+  blockedUsers: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  }],
   lastSeen: {
     type: Date,
     default: Date.now
